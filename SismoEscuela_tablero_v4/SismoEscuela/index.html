@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SismoEscuela Lima–Callao · Tablero de riesgo sísmico escolar</title>
+<meta name="description" content="Tablero interactivo de sismicidad, probabilidad de sismo por distrito y gestión del riesgo en instituciones educativas públicas de Lima Metropolitana y el Callao.">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-inicio" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+  <symbol id="i-historial" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 13 3-9 2 2h3"/></symbol>
+  <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-distrito" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></symbol>
+  <symbol id="i-modelo" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></symbol>
+  <symbol id="i-colegio" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></symbol>
+  <symbol id="i-ugel" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></symbol>
+  <symbol id="i-planes" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+  <symbol id="i-metodo" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol>
+  <symbol id="i-csv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+  <symbol id="i-guia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6M12 17h.01"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-foco" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-tabla" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v16"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+  <symbol id="i-png" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-plegar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-clic" viewBox="0 0 24 24"><path d="M9 3v6M4.5 5.5l3 3M3 10h6"/><path d="M12 12l9 3-4 2-2 4z"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <header class="cabecera">
+    <a class="marca" href="#inicio" aria-label="SismoEscuela, inicio">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="7" fill="#0B7A47"/><path d="M4 22h7l3-9 4 18 4-24 4 19 3-8 2 4h5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <b>SismoEscuela</b>
+    </a>
+    <span class="sep"></span>
+    <span class="titulo-pag">Tablero de riesgo sísmico escolar · Lima–Callao &nbsp;›&nbsp; <b id="titulo-pagina">Resumen</b></span>
+    <div class="herr">
+      <button class="bh" type="button" id="btn-reset" title="Quitar todos los filtros y selecciones de esta página"><svg class="svg-i"><use href="#i-reset"/></svg><span class="txt">Restablecer</span></button>
+      <button class="bh" type="button" id="btn-csv" title="Exportar los datos de esta página a CSV (Excel)"><svg class="svg-i"><use href="#i-csv"/></svg><span class="txt">Exportar datos</span></button>
+      <button class="bh" type="button" id="btn-pdf1" title="Descargar un PDF solo de la página visible"><svg class="svg-i"><use href="#i-pdf"/></svg><span class="txt">PDF de esta página</span></button>
+      <button class="bh prim" type="button" id="btn-pdf" title="Descargar un solo informe PDF con las 9 páginas del tablero para la consulta actual (distrito, colegio y filtros)"><svg class="svg-i"><use href="#i-pdf"/></svg><span class="txt">Informe PDF completo</span></button>
+      <button class="bh" type="button" id="btn-guia" title="Cómo usar el tablero"><svg class="svg-i"><use href="#i-guia"/></svg></button>
+    </div>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="Páginas del tablero"></nav>
+
+  <main class="lienzo" id="lienzo">
+    <div class="barra-filtros" id="barra-filtros"></div>
+    <div id="paginas"></div>
+  </main>
+</div>
+
+<div class="velo" id="velo" hidden></div>
+<div class="tt-mapa" id="tt-mapa" hidden></div>
+<div class="modal-fondo" id="guia" hidden role="dialog" aria-modal="true" aria-labelledby="guia-t">
+  <div class="modal">
+    <h2 id="guia-t">Cómo usar el tablero</h2>
+    <ol>
+      <li><div><b>Elija su colegio</b> en <i>Mi colegio</i> (por nombre o código modular) o un distrito en cualquier página: esa es su <b>consulta</b> y se refleja en todas las páginas.</div></li>
+      <li><div><b>Cambie de página</b> en el panel izquierdo: Resumen, Sismicidad, Mapa, Probabilidad, Modelos, Mi colegio, UGEL, Sostenibilidad y Metodología.</div></li>
+      <li><div><b>Use los segmentadores</b> (botones, listas y deslizadores) para filtrar toda la página.</div></li>
+      <li><div><b>Haga clic en cualquier barra, sector, celda o distrito</b> para filtrar los demás gráficos (filtrado cruzado). Vuelva a hacer clic para quitar la selección. Los filtros activos aparecen en amarillo arriba.</div></li>
+      <li><div><b>Pase el cursor sobre un mosaico</b>: <svg class="svg-i"><use href="#i-info"/></svg> explica cómo leerlo, <svg class="svg-i"><use href="#i-tabla"/></svg> muestra los datos como tabla, <svg class="svg-i"><use href="#i-png"/></svg> descarga la imagen y <svg class="svg-i"><use href="#i-foco"/></svg> lo amplía (modo foco).</div></li>
+      <li><div><b>Informe PDF completo</b> descarga un solo informe formal con las 9 páginas para su consulta (distrito, colegio y filtros), con parámetros, indicadores, gráficos y conclusiones. <b>PDF de esta página</b> descarga solo la página visible y <b>Exportar datos</b>, el CSV para Excel.</div></li>
+    </ol>
+    <div class="fin"><button type="button" id="guia-ok">Empezar</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="data/datos.js"></script>
+<script src="data/extra.js"></script>
+<script src="data/colegios.js"></script>
+<script src="data/distritos.js"></script>
+<script src="data/departamentos.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
